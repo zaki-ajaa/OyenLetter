@@ -1,0 +1,25 @@
+{
+  "name": "oyenletter",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@types/pg": "^8.23.1",
+    "better-auth": "^1.7.32",
+    "next": "~16.5.1",
+    "pg": "^8.23.1",
+    "react": "^19",
+    "react-dom": "^19",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}
