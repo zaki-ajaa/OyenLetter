@@ -200,3 +200,15 @@ body.secret #sun{display:block}
 main{box-sizing:border-box;min-height:100vh;min-height:100dvh}
 main.profil{max-width:340px}main.profil .box{margin-left:0;margin-right:0}main.profil form button{width:100%}}
 @media(max-width:600px){.duo main{padding-top:max(14px,6vh)}}
+/* notif surat, kotak bagikan, baca semua */
+.notif{position:relative;width:min(190px,55vw);margin:0 auto 20px;animation:notif 1.4s ease-in-out infinite}
+.notif svg{display:block;width:100%}
+.notif i{position:absolute;top:-14px;right:-14px;width:36px;height:36px;line-height:36px;background:#E11D48;color:#fff;border:3px solid #292524;font-style:normal;font-size:22px}
+@keyframes notif{50%{transform:translateY(-8px) rotate(-3deg)}}
+.share{background:linear-gradient(135deg,#FDE68A,#FBCFE8)!important;text-align:center;margin-bottom:22px}
+.share b{display:block;font-size:26px}.share span{display:block;margin:4px 0 14px}
+.share button:not(#sun):not(#env){animation:notif 1.6s ease-in-out infinite;background:linear-gradient(90deg,#25D366,#FACC15,#F472B6)}
+#full{box-sizing:border-box;width:min(92vw,520px);max-height:80dvh;overflow:auto;padding:22px;background:#FFF8E8;color:#292524;border:6px solid #292524;text-align:center;font-size:22px}
+#full p{white-space:pre-line;overflow-wrap:anywhere}
+#full::backdrop{background:#0008}
+@media(prefers-reduced-motion:reduce){.notif,.share button{animation:none!important}}
