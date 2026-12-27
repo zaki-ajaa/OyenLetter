@@ -1,4 +1,5 @@
 import { q } from "@/lib/db";
+import { ensureProfiles } from "@/lib/profile";
 import { checkPin } from "@/lib/pin";
 
 const fail = (error: string, status: number) => Response.json({ error }, { status });
@@ -6,8 +7,9 @@ const fail = (error: string, status: number) => Response.json({ error }, { statu
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { pin = "" } = await req.json().catch(() => ({}));
-  const [c] = await q<Record<string, string>>(`SELECT u.name AS "from", c.recipient_name AS "to", c.message AS msg, c.arcade_mode AS game,
-    c.secret_message AS secret, c.pin_hash FROM cards c JOIN "user" u ON u.id = c.sender_id
+  await ensureProfiles();
+  const [c] = await q<Record<string, string>>(`SELECT COALESCE(p.nickname, u.name) AS "from", c.recipient_name AS "to", c.message AS msg, c.arcade_mode AS game,
+    c.secret_message AS secret, c.pin_hash FROM cards c JOIN "user" u ON u.id = c.sender_id LEFT JOIN profiles p ON p.user_id = u.id
     WHERE c.slug = $1 AND c.deleted_at IS NULL AND c.expires_at > now()`, [slug]);
   if (!c) return fail("Surat tidak ditemukan.", 404);
   const { pin_hash, ...card } = c;

@@ -188,3 +188,8 @@ h1,#say{align-self:center}#ui{width:100%}
 @media(max-width:600px){body:has(#akun) main{padding-top:68px}}
 /* kucing tidak terpotong saat beranimasi */
 #cat{overflow:visible}
+/* form profil */
+.isian label{display:block;margin:10px 0;text-align:left}
+.isian input:not([type=hidden]),.isian select{display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:4px;padding:6px 10px;font:20px VT323,monospace;color:#292524;background:#fff;border:3px solid #292524;border-radius:0}
+main.cute form.isian{display:block!important}main.cute form.isian button{display:block;margin:14px auto 6px}
+main.cute summary{cursor:pointer;margin:12px 0 4px;text-decoration:underline}

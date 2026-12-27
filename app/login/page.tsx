@@ -5,11 +5,11 @@ import GoogleLogo from "../GoogleLogo";
 import Scene from "../Scene";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const raw = (await searchParams).next ?? "/create";
-  const next = /^\/(?![\/\\])/.test(raw) ? raw : "/create";
+  const raw = (await searchParams).next ?? "/";
+  const next = /^\/(?![\/\\])/.test(raw) ? raw : "/";
   async function google() {
     "use server";
-    const r = await auth.api.signInSocial({ body: { provider: "google", callbackURL: next }, headers: await headers() });
+    const r = await auth.api.signInSocial({ body: { provider: "google", callbackURL: `/profil?next=${encodeURIComponent(next)}` }, headers: await headers() });
     if (r.url) redirect(r.url);
   }
   return (

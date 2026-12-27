@@ -32,6 +32,7 @@ export default async function Surat() {
       <nav className="menu">
         <a className="btn" href="/create">Tulis surat</a>
         <a className="btn alt" href="/">Beranda</a>
+        <a className="btn alt" href="/profil?edit=1&next=/surat">Ubah profil</a>
         {u.admin && <a className="btn alt" href="/admin">Admin</a>}
       </nav>
       {rows.length === 0 && <div className="box">Belum ada surat.</div>}

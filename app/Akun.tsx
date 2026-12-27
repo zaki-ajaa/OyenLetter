@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 export default function Akun() {
   const [name, setName] = useState<string | null>();
   useEffect(() => {
-    fetch("/api/auth/get-session")
+    fetch("/api/me")
       .then((r) => r.json())
-      .then((s) => setName(s?.user?.name ?? null))
+      .then((s) => {
+        if (s.needsProfile) location.replace("/profil?next=/");
+        else setName(s.name);
+      })
       .catch(() => setName(null));
   }, []);
   if (name === undefined) return null;
