@@ -166,3 +166,12 @@ main.cute h2{display:inline-block;align-self:center;margin:14px 0 0;padding:4px 
 @media(max-width:600px){.menu{flex-direction:column;align-items:center}.menu .btn{width:min(250px,78%)}
 main.cute form{display:flex!important;justify-content:center}main.cute form button{width:min(250px,100%)}
 .act form{flex:1 1 100%}}
+
+/* Layar surat terkirim: kotak surat */
+.pos{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:12px auto 0}
+.pos svg{width:150px;filter:drop-shadow(0 8px 0 #0002)}.pos img{width:130px;animation:bob 1s steps(2) infinite}
+.pos .flag{transform-origin:29px 15px;animation:naik .5s 1.2s steps(4) both}@keyframes naik{from{rotate:90deg}}
+.pos .masuk{position:absolute;left:calc(50% - 98px);top:0;width:44px;height:30px;background:#fff;border:3px solid #292524;animation:masuk 1.2s steps(10) both}
+.pos .masuk::after{content:"";position:absolute;inset:0;background:#FDE9C8;clip-path:polygon(0 0,100% 0,50% 65%)}
+@keyframes masuk{0%{translate:-60px -50px;rotate:-25deg;opacity:0}15%{opacity:1}80%{translate:0 25px;rotate:0deg;scale:1}100%{translate:0 38px;scale:.2;opacity:0}}
+.box.tiket{text-align:center;border:3px dashed #B9814F;overflow-wrap:anywhere}.tiket p{margin:8px 0 0;padding:8px;background:#fff}
