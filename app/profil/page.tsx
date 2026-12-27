@@ -17,7 +17,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
     if (await saveProfile(user.id, form)) redirect(next);
   }
   return (
-    <main className="panel cute">
+    <main className="panel cute profil">
       <Scene />
       <img className="oyen" src="/cat.svg" alt="" width={150} height={129} />
       <h1>Kenalan dulu</h1>

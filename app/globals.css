@@ -193,3 +193,10 @@ h1,#say{align-self:center}#ui{width:100%}
 .isian input:not([type=hidden]),.isian select{display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:4px;padding:6px 10px;font:20px VT323,monospace;color:#292524;background:#fff;border:3px solid #292524;border-radius:0}
 main.cute form.isian{display:block!important}main.cute form.isian button{display:block;margin:14px auto 6px}
 main.cute summary{cursor:pointer;margin:12px 0 4px;text-decoration:underline}
+/* salam penutup, easter egg di HP, tata letak mobile */
+#sal{display:block;box-sizing:border-box;width:100%;margin-top:8px}#sal[hidden]{display:none}
+body.secret #sun{display:block}
+@media(max-width:600px){
+main{box-sizing:border-box;min-height:100vh;min-height:100dvh}
+main.profil{max-width:340px}main.profil .box{margin-left:0;margin-right:0}main.profil form button{width:100%}}
+@media(max-width:600px){.duo main{padding-top:max(14px,6vh)}}

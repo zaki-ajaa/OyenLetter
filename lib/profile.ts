@@ -12,7 +12,9 @@ export const ensureProfiles = () =>
     user_id TEXT PRIMARY KEY REFERENCES "user"(id) ON DELETE CASCADE,
     nickname VARCHAR(30) NOT NULL,
     gender VARCHAR(1) NOT NULL CHECK (gender IN ('L','P','X'))
-  )`).catch((e) => { ready = undefined; throw e; }));
+  )`)
+    .then(() => q("ALTER TABLE cards ADD COLUMN IF NOT EXISTS closing VARCHAR(40) NOT NULL DEFAULT 'Dengan sayang'"))
+    .catch((e) => { ready = undefined; throw e; }));
 
 export async function getProfile(userId: string) {
   await ensureProfiles();
