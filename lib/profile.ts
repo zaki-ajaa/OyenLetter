@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { q } from "./db";
 
-export const GENDERS = { L: "Laki-laki", P: "Perempuan", X: "Tidak ingin menyebut" } as const;
+export const GENDERS = { L: "Laki-laki", P: "Perempuan", X: "Anonim" } as const;
 export const profileSchema = z.object({ nickname: z.string().trim().min(1).max(30), gender: z.enum(["L", "P", "X"]) });
 export const safeNext = (raw?: string) => (raw && /^\/(?![\/\\])/.test(raw) ? raw : "/");
 
