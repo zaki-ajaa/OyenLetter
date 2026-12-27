@@ -224,3 +224,7 @@ main.profil{max-width:420px;margin-left:auto;margin-right:auto}main.profil .box{
 .isian .gender input:checked+span svg{fill:#fff}
 .isian .gender input:focus-visible+span{outline:3px dashed #292524;outline-offset:4px}
 @media(max-width:600px){.isian .gender{gap:8px}.isian .gender span{font-size:14px;padding:10px 0}}
+
+/* Judul: gaya pixel yang sama di HP dan desktop */
+h1{color:#fff;text-shadow:-3px 0 #292524,3px 0 #292524,0 -3px #292524,0 3px #292524,0 8px #C2410C,6px 14px #0003}
+@media(max-width:600px){h1{font-size:34px;line-height:1.2;margin-bottom:14px}}

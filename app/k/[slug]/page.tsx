@@ -10,7 +10,7 @@ const find = async (slug: string) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await find((await params).slug);
-  return { title: c ? `💌 Ada surat untuk ${c.to}!` : "OyenLetter", robots: { index: false } };
+  return { title: c ? `💌 Ada surat untuk ${c.to}!` : "OyenLetter", description: c ? "🐾 Oyen udah jauh-jauh nganterin, jangan dianggurin yaa. Ketuk buat buka 💌" : undefined, robots: { index: false } };
 }
 
 export default async function Page({ params }: Props) {
