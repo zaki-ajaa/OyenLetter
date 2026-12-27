@@ -205,13 +205,14 @@ main.profil{max-width:340px}main.profil .box{margin-left:0;margin-right:0}main.p
 .notif svg{display:block;width:100%}
 .notif i{position:absolute;top:-14px;right:-14px;width:36px;height:36px;line-height:36px;background:#E11D48;color:#fff;border:3px solid #292524;font-style:normal;font-size:22px}
 @keyframes notif{50%{transform:translateY(-8px) rotate(-3deg)}}
-.share{background:linear-gradient(135deg,#FDE68A,#FBCFE8)!important;text-align:center;margin-bottom:22px}
-.share b{display:block;font-size:26px}.share span{display:block;margin:4px 0 14px}
-.share button:not(#sun):not(#env){animation:notif 1.6s ease-in-out infinite;background:linear-gradient(90deg,#25D366,#FACC15,#F472B6)}
+.box.share:not(#sun):not(#env){background:#BE123C;color:#fff;text-align:center;margin-bottom:28px;box-shadow:0 -5px #292524,-5px 0 #292524,0 5px #292524,5px 0 #292524,inset 0 -7px #0000003d,inset 0 5px #ffffff2e,10px 14px 0 2px #00000059}
+.share b{display:block;font-size:26px;text-shadow:3px 3px #292524}.share span{display:block;margin:4px 0 16px}
+.share button:not(#sun):not(#env){background:#FACC15;color:#292524;box-shadow:0 -4px #292524,-4px 0 #292524,0 4px #292524,4px 0 #292524,inset 0 -6px #A16207,inset 0 4px #FEF08A,6px 10px 0 2px #00000066}
+.share button:not(#sun):not(#env):active{transform:translate(3px,4px);box-shadow:0 -4px #292524,-4px 0 #292524,0 4px #292524,4px 0 #292524,inset 0 -3px #A16207,2px 4px 0 2px #00000066}
 #full{box-sizing:border-box;width:min(92vw,520px);max-height:80dvh;overflow:auto;padding:22px;background:#FFF8E8;color:#292524;border:6px solid #292524;text-align:center;font-size:22px}
 #full p{white-space:pre-line;overflow-wrap:anywhere}
 #full::backdrop{background:#0008}
-@media(prefers-reduced-motion:reduce){.notif,.share button{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.notif{animation:none!important}}
 /* form profil ramping di desktop, pilihan gender berlogo */
 main.profil{max-width:420px;margin-left:auto;margin-right:auto}main.profil .box{margin-left:0;margin-right:0}
 .isian .gender{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0;padding:0;border:0;min-width:0;text-align:center}
