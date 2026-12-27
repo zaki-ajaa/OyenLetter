@@ -151,3 +151,18 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;box
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}.fall{animation:none!important;top:90px}}
 
 main.panel{max-width:640px;padding-bottom:120px;overflow-wrap:anywhere}main.panel .box{background:#FFF6E0}body:has(main.panel){overflow-y:auto}
+
+/* Halaman panel: Admin dan Surat Saya */
+main.cute{text-align:center}main.cute .box{text-align:center}
+main.cute .oyen{display:block;margin:0 auto -6px;animation:bob 1s steps(2) infinite;filter:drop-shadow(0 8px 0 #0002)}
+.menu{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:16px 6px 24px}
+.btn{font:14px Silkscreen,monospace;display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;background:var(--o);color:var(--i);text-decoration:none;box-shadow:0 -4px #292524,0 4px #292524,-4px 0 #292524,4px 0 #292524,inset -4px -4px #0002,inset 4px 4px #fff8,0 9px #0003}
+.btn.alt{background:var(--p)}
+.stats{display:flex;gap:6px}.stats .box{flex:1;margin-top:0}.stats b{display:block;font:32px Silkscreen,monospace}
+main.cute h2{display:inline-block;align-self:center;margin:14px 0 0;padding:4px 14px;font:16px Silkscreen,monospace;background:#FFF6E0;box-shadow:0 -4px #292524,0 4px #292524,-4px 0 #292524,4px 0 #292524}
+.tag{display:inline-block;margin:8px 4px 0;padding:2px 10px;background:#FDE9C8;border:2px solid var(--i)}
+.warn{background:#FEE2E2;padding:8px}
+.act{display:flex;flex-wrap:wrap;justify-content:center;margin-top:8px}
+@media(max-width:600px){.menu{flex-direction:column;align-items:center}.menu .btn{width:min(250px,78%)}
+main.cute form{display:flex!important;justify-content:center}main.cute form button{width:min(250px,100%)}
+.act form{flex:1 1 100%}}

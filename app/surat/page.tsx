@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth, requireUser } from "@/lib/auth";
 import { q } from "@/lib/db";
+import Scene from "../Scene";
 
 type Row = { slug: string; to: string; date: string; opened: boolean; locked: boolean };
 
@@ -24,9 +25,15 @@ export default async function Surat() {
     opened_at IS NOT NULL AS opened, pin_hash IS NOT NULL AS locked FROM cards
     WHERE sender_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 100`, [u.id]);
   return (
-    <main className="panel">
+    <main className="panel cute">
+      <Scene />
+      <img className="oyen" src="/cat.svg" alt="" width={150} height={129} />
       <h1>Surat Saya</h1>
-      <p><a href="/create">Tulis surat</a> · <a href="/">Beranda</a>{u.admin && <> · <a href="/admin">Admin</a></>}</p>
+      <nav className="menu">
+        <a className="btn" href="/create">Tulis surat</a>
+        <a className="btn alt" href="/">Beranda</a>
+        {u.admin && <a className="btn alt" href="/admin">Admin</a>}
+      </nav>
       {rows.length === 0 && <div className="box">Belum ada surat.</div>}
       {rows.map((r) => (
         <div className="box" key={r.slug}>

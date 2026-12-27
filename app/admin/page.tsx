@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { q } from "@/lib/db";
+import Scene from "../Scene";
 
 async function act(form: FormData) {
   "use server";
@@ -37,22 +38,36 @@ export default async function Admin() {
      LEFT JOIN (SELECT slug, string_agg(reason, '; ') AS reasons FROM reports GROUP BY slug) r ON r.slug = c.slug
      WHERE c.deleted_at IS NULL ORDER BY (r.reasons IS NULL), c.created_at DESC LIMIT 200`);
   return (
-    <main className="panel">
+    <main className="panel cute">
+      <Scene />
+      <img className="oyen" src="/cat.svg" alt="" width={150} height={129} />
       <h1>Admin</h1>
-      <p><a href="/surat">Surat Saya</a> · {users.length} pengguna · {cards.length} surat</p>
-      <h2>Surat</h2>
+      <nav className="menu">
+        <a className="btn" href="/surat">Surat Saya</a>
+        <a className="btn alt" href="/">Beranda</a>
+      </nav>
+      <div className="stats">
+        <div className="box"><b>{users.length}</b>pengguna</div>
+        <div className="box"><b>{cards.length}</b>surat</div>
+      </div>
+      <h2>💌 Surat</h2>
+      {cards.length === 0 && <div className="box">Belum ada surat. Oyen masih santai.</div>}
       {cards.map((c) => (
         <div className="box" key={c.slug}>
-          {c.from} → <b>{c.to}</b> · {c.opened ? "dibuka" : "belum dibuka"}
-          {c.reasons && <p>⚠️ Laporan: {c.reasons}<br />Isi: {c.msg}</p>}
-          <div><Do name="delete" id={c.slug} label="Hapus" />{c.reasons && <Do name="dismiss" id={c.slug} label="Abaikan laporan" />}</div>
+          <b>Untuk {c.to}</b><br />
+          dari {c.from}<br />
+          <span className="tag">{c.opened ? "sudah dibuka" : "belum dibuka"}</span>
+          {c.reasons && <p className="warn">⚠️ Laporan: {c.reasons}<br />Isi: {c.msg}</p>}
+          <div className="act"><Do name="delete" id={c.slug} label="Hapus" />{c.reasons && <Do name="dismiss" id={c.slug} label="Abaikan laporan" />}</div>
         </div>
       ))}
-      <h2>Pengguna</h2>
+      <h2>🐾 Pengguna</h2>
       {users.map((u) => (
         <div className="box" key={u.id}>
-          <b>{u.name}</b> · {u.email} · {u.n} surat<br />
-          <Do name={u.blocked ? "unblock" : "block"} id={u.id} label={u.blocked ? "Buka blokir" : "Blokir"} />
+          <b>{u.name}</b><br />
+          {u.email}<br />
+          <span className="tag">{u.n} surat</span>{u.blocked && <span className="tag">diblokir</span>}
+          <div className="act"><Do name={u.blocked ? "unblock" : "block"} id={u.id} label={u.blocked ? "Buka blokir" : "Blokir"} /></div>
         </div>
       ))}
     </main>
