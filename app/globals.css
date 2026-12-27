@@ -175,3 +175,16 @@ main.cute form{display:flex!important;justify-content:center}main.cute form butt
 .pos .masuk::after{content:"";position:absolute;inset:0;background:#FDE9C8;clip-path:polygon(0 0,100% 0,50% 65%)}
 @keyframes masuk{0%{translate:-60px -50px;rotate:-25deg;opacity:0}15%{opacity:1}80%{translate:0 25px;rotate:0deg;scale:1}100%{translate:0 38px;scale:.2;opacity:0}}
 .box.tiket{text-align:center;border:3px dashed #B9814F;overflow-wrap:anywhere}.tiket p{margin:8px 0 0;padding:8px;background:#fff}
+
+/* akun, tombol Google, posisi tengah di desktop */
+#akun{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:5;max-width:min(260px,60vw);font-size:13px}
+#akun span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.google:not(#sun):not(#env){display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:58px;background:#fff;color:#292524;box-shadow:0 -5px #EA4335,-5px 0 #FBBC05,0 5px #34A853,5px 0 #4285F4,6px 11px 0 2px #0003}
+.back-home{display:inline-flex}
+@media(min-width:601px){
+main{box-sizing:border-box;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:safe center}
+h1,#say{align-self:center}#ui{width:100%}
+.duo main{align-content:safe center}}
+@media(max-width:600px){body:has(#akun) main{padding-top:68px}}
+/* kucing tidak terpotong saat beranimasi */
+#cat{overflow:visible}

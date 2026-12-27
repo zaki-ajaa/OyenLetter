@@ -12,6 +12,7 @@ async function act(form: FormData) {
     delete: "UPDATE cards SET deleted_at = now() WHERE slug = $1",
     block: "INSERT INTO blocked (user_id) VALUES ($1) ON CONFLICT DO NOTHING",
     unblock: "DELETE FROM blocked WHERE user_id = $1",
+    logout: 'DELETE FROM session WHERE "userId" = $1',
     dismiss: "DELETE FROM reports WHERE slug = $1",
   }[String(form.get("do"))];
   if (sql) await q(sql, [id]);
@@ -67,7 +68,7 @@ export default async function Admin() {
           <b>{u.name}</b><br />
           {u.email}<br />
           <span className="tag">{u.n} surat</span>{u.blocked && <span className="tag">diblokir</span>}
-          <div className="act"><Do name={u.blocked ? "unblock" : "block"} id={u.id} label={u.blocked ? "Buka blokir" : "Blokir"} /></div>
+          <div className="act"><Do name={u.blocked ? "unblock" : "block"} id={u.id} label={u.blocked ? "Buka blokir" : "Blokir"} /><Do name="logout" id={u.id} label="Paksa keluar" /></div>
         </div>
       ))}
     </main>
