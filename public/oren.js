@@ -39,8 +39,8 @@ const bird=()=>{const t=ac.currentTime,base=2200+Math.random()*900;for(let i=0;i
 loop=setInterval(()=>{if(k%64==0){sec=(k/64)%2|0;tune=Math.random()*TUNE.length|0}const c=PROG[sec][(k>>3)%4];
 if(k%8==0){tone(hz(c[0]),.08,2.4,'sine');c.slice(1).forEach(n=>tone(hz(n-12),.016,2.2,'sine'))}if(k%8==4)tone(hz(c[0]+7),.045,1,'sine');
 const arp=[[0,1,2,1],[0,2,1,2],[2,1,0,1]][(k>>5)%3];if(k%16!=15)tone(hz(c[1+arp[k%4]]),.026+Math.random()*.012,.6,'triangle');
-const m=TUNE[tune][k%16];if(m&&(k>>4)%4!=0)tone(hz(m),(k>>5)%2?.028:.052,.9,(k>>5)%2?'square':'triangle');
-if(k%4==2)tone(hz(96),.006,.08,'square');if(Math.random()<.025)bird();k++},290)}
+const m=TUNE[tune][k%16];if(m&&(k>>4)%4!=0)tone(hz(m),(k>>5)%2?.028:.052,.9,(k>>5)%2?'triangle':'triangle');
+if(k%4==2)tone(hz(96),.006,.08,'triangle');if(Math.random()<.025)bird();k++},290)}
 $('#music').onclick=()=>{asked=1;music(!ac)};
 addEventListener('pointerdown',e=>{if(!asked&&e.target.id!='music'){asked=1;music(true)}});
 function swipe(el,dir,fn){let a;el.onpointerdown=e=>{a=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(!a)return;const x=e.clientX-a[0],y=Math.min(0,e.clientY-a[1]);el.style.translate=dir=='up'?'0 '+y/2+'px':x/2+'px 0';el.style.rotate=(dir=='up'?x/30:x/25)+'deg'};el.onpointercancel=()=>{a=null;el.style.translate=el.style.rotate=''};el.onpointerup=e=>{if(!a)return;el.style.translate=el.style.rotate='';const v=dir=='up'?a[1]-e.clientY:a[0]-e.clientX;a=null;if(v>60)fn()};el.onclick=e=>{if(!e.detail)fn()}}
@@ -156,33 +156,35 @@ function ready(){return quiet||document.hidden||!fx||fx.state=='closed'?null:fx}
 function wake(){if(quiet)return;try{fx=fx||new(window.AudioContext||window.webkitAudioContext)();if(fx.state=='suspended')fx.resume()}catch(e){}}
 function blip(f0,f1,dur,vol,type='triangle',delay=0){const c=ready();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02)}
 function rustle(dur,vol,f,delay=0){const c=ready();if(!c)return;const t=c.currentTime+delay,buf=c.createBuffer(1,c.sampleRate*dur|0,c.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const n=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();n.buffer=buf;q.type='bandpass';q.frequency.value=f;g.gain.value=vol;n.connect(q).connect(g).connect(c.destination);n.start(t)}
-/* Suara "mi-a-u": nada dan dua filter vokal bergerak bersamaan */
-function voice({pitch,dur,vol=.22,shape=[1,1.45,.8],v1=[420,1000,520],v2=[2400,1500,900],trill=0,delay=0}){const c=ready();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),out=c.createGain(),lfo=c.createOscillator(),depth=c.createGain();
-const path=(p,v,m)=>{p.setValueAtTime(v[0]*m,t);p.linearRampToValueAtTime(v[1]*m,t+dur*.35);p.linearRampToValueAtTime(v[2]*m,t+dur)};
-o.type='sawtooth';path(o.frequency,shape,pitch);lfo.frequency.value=trill||6;depth.gain.value=pitch*(trill?.12:.025);lfo.connect(depth).connect(o.frequency);
-for(const[v,q,level]of[[v1,5,1],[v2,8,.6]]){const f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.Q.value=q;path(f.frequency,v,1);g.gain.value=level;o.connect(f).connect(g).connect(out)}
-out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(vol*2,t+dur*.18);out.gain.setValueAtTime(vol*2,t+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t+dur);out.connect(c.destination);o.start(t);lfo.start(t);o.stop(t+dur+.02);lfo.stop(t+dur+.02)}
-function purr(dur=2){const c=ready();if(!c)return;const t=c.currentTime,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),d=c.createGain();o.type='sawtooth';o.frequency.value=52;f.type='lowpass';f.frequency.value=420;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+.3);g.gain.linearRampToValueAtTime(0,t+dur);lfo.frequency.value=23;d.gain.value=.09;lfo.connect(d).connect(g.gain);o.connect(f).connect(g).connect(c.destination);o.start(t);lfo.start(t);o.stop(t+dur);lfo.stop(t+dur)}
+/* Suara anak kucing: gelombang lembut (sedikit harmonik), filter halus, awal dan akhir pelan */
+function voice({pitch,dur,vol=.2,shape=[.92,1.18,.86],open=[900,1900,1100],trill=0,delay=0}){const c=ready();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),low=c.createBiquadFilter(),mouth=c.createBiquadFilter(),dry=c.createGain(),wet=c.createGain(),out=c.createGain(),lfo=c.createOscillator(),depth=c.createGain();
+o.setPeriodicWave(c.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.38,.17,.07,.03])));
+const path=(p,v,m)=>{p.setValueAtTime(v[0]*m,t);p.linearRampToValueAtTime(v[1]*m,t+dur*.4);p.exponentialRampToValueAtTime(v[2]*m,t+dur)};
+path(o.frequency,shape,pitch);lfo.frequency.value=trill||5.5;depth.gain.value=pitch*(trill?.05:.012);lfo.connect(depth).connect(o.frequency);
+low.type='lowpass';low.Q.value=.5;path(low.frequency,open,1.25);mouth.type='bandpass';mouth.Q.value=2.2;path(mouth.frequency,open,1);dry.gain.value=.65;wet.gain.value=.75;
+o.connect(low);low.connect(dry).connect(out);low.connect(mouth).connect(wet).connect(out);
+out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(vol,t+Math.min(.09,dur*.3));out.gain.setTargetAtTime(vol*.7,t+dur*.4,dur*.15);out.gain.setTargetAtTime(0,t+dur*.7,dur*.09);out.connect(c.destination);o.start(t);lfo.start(t);o.stop(t+dur+.1);lfo.stop(t+dur+.1)}
+function purr(dur=2){const c=ready();if(!c)return;const t=c.currentTime,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),d=c.createGain();o.type='sawtooth';o.frequency.value=52;f.type='lowpass';f.frequency.value=300;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.3);g.gain.linearRampToValueAtTime(0,t+dur);lfo.frequency.value=23;d.gain.value=.09;lfo.connect(d).connect(g.gain);o.connect(f).connect(g).connect(c.destination);o.start(t);lfo.start(t);o.stop(t+dur);lfo.stop(t+dur)}
 const CATS=[
-()=>voice({pitch:rnd(480,560),dur:rnd(.55,.75)}),
-()=>voice({pitch:rnd(720,860),dur:rnd(.22,.3),shape:[1,1.3,1.05],v2:[2800,2200,1600]}),
-()=>voice({pitch:rnd(430,500),dur:rnd(.8,1),shape:[.9,1.35,.7],v1:[380,950,420]}),
-()=>voice({pitch:rnd(520,600),dur:.32,shape:[.85,1.1,1.5],trill:26,v1:[350,600,700],v2:[1500,1900,2300]}),
-()=>{voice({pitch:rnd(650,720),dur:.2});voice({pitch:rnd(560,620),dur:.45,delay:.26})}];
+()=>voice({pitch:rnd(590,650),dur:rnd(.5,.62)}),
+()=>voice({pitch:rnd(740,800),dur:rnd(.24,.3),vol:.17,shape:[.92,1.15,1.02]}),
+()=>voice({pitch:rnd(540,590),dur:rnd(.7,.85),shape:[.9,1.2,.8],open:[800,1700,900]}),
+()=>voice({pitch:rnd(560,620),dur:.34,vol:.16,shape:[.86,1.05,1.3],trill:19,open:[700,1100,1500]}),
+()=>{voice({pitch:rnd(700,740),dur:.22,vol:.16});voice({pitch:rnd(620,660),dur:.42,delay:.27})}];
 let lastCat=-1;
 function meong(i){if(i==null){do{i=Math.random()*CATS.length|0}while(i==lastCat)}lastCat=i;CATS[i]()}
-const yay=()=>[523,659,784,1047,988,1319].forEach((f,i)=>blip(f,f*1.01,i==5?.6:.18,.09,'square',i*.11));
+const yay=()=>[523,659,784,1047,988,1319].forEach((f,i)=>blip(f,f*1.01,i==5?.6:.18,.09,'triangle',i*.11));
 const wrap=(fn,sound)=>function(...a){sound(...a);return fn.apply(this,a)};
 poke=wrap(poke,()=>{const n=Date.now()-lastPoke<900?pokes+1:1;if(n>=4){purr(1.6);meong(3)}else meong(n==1?null:n==2?1:4)});
 act=wrap(act,(name,f,ms)=>{const idle=!ms||Date.now()-lastPoke>100;if(!idle)return;
-if(name=='a-sleep')purr(3.2);else if(name=='a-yawn')voice({pitch:330,dur:1.2,vol:.12,shape:[1,1.25,.6],v1:[300,800,300]});else if(name=='a-lick'){for(let i=0;i<4;i++)rustle(.06,.12,2600,i*.38)}else if(name=='a-hop'){for(let i=0;i<3;i++)blip(300,620,.14,.07,'sine',i*.5)}else if(name=='a-wave'&&Math.random()<.7)meong(1);else if(name=='a-look'&&Math.random()<.35)meong(3)});
+if(name=='a-sleep')purr(3.2);else if(name=='a-yawn')voice({pitch:430,dur:1.1,vol:.11,shape:[.95,1.2,.7],open:[600,1300,600]});else if(name=='a-lick'){for(let i=0;i<4;i++)rustle(.06,.12,2600,i*.38)}else if(name=='a-hop'){for(let i=0;i<3;i++)blip(300,620,.14,.07,'sine',i*.5)}else if(name=='a-wave'&&Math.random()<.7)meong(1);else if(name=='a-look'&&Math.random()<.35)meong(3)});
 walk=wrap(walk,()=>{meong(3);for(let i=0;i<8;i++){blip(i%2?170:200,90,.09,.09,'sine',.1+i*.25);rustle(.05,.08,1200,.1+i*.25)}});
 stop=wrap(stop,()=>{meong();blip(880,1320,.25,.06,'sine',.1)});
 send=wrap(send,()=>{meong(4);rustle(.7,.2,900,.2);blip(400,1400,.6,.06,'sine',.3)});
 openEnv=wrap(openEnv,()=>{if(opened)return;rustle(.3,.3,1800);rustle(.25,.22,3200,.18);for(let i=0;i<6;i++)blip(700+i*140,900+i*150,.12,.07,'sine',.35+i*.08);meong(0)});
-hit=wrap(hit,(b,max)=>{blip(380+n*90,760+n*120,.12,.11,'square')});
+hit=wrap(hit,(b,max)=>{blip(380+n*90,760+n*120,.12,.11,'triangle')});
 done=wrap(done,()=>{yay();setTimeout(()=>meong(4),750);setTimeout(()=>purr(2),1700)});
-if(window.LOCKED){const u=unlock;unlock=async()=>{await u();if(!window.PIN){blip(300,150,.25,.1,'square');meong(2)}}}
+if(window.LOCKED){const u=unlock;unlock=async()=>{await u();if(!window.PIN){blip(300,150,.25,.1,'triangle');meong(2)}}}
 $('#music').addEventListener('click',()=>{setTimeout(()=>{quiet=!ac;if(!quiet){wake();meong(1)}},0)});
 addEventListener('pointerdown',e=>{if(e.target.id!='music')wake()},{capture:true});
 if(window.SLUG)gate();else if(window.START=='edit')edit();else home();
