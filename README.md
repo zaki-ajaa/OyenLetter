@@ -17,8 +17,6 @@ Redirect URI lokal: http://localhost:3000/api/auth/callback/google
 ## Aturan
 - Surat berlaku 90 hari. Hapus = disembunyikan (data masih ada di database).
 - Maksimal 20 surat per jam per akun. PIN salah 10 kali: terkunci 15 menit.
+- Surat dari akun yang diblokir tidak bisa dibuka. Surat ber-PIN hanya bisa dilaporkan dengan PIN.
+- Surat rahasia (klik matahari 3 kali) hanya bisa dibuka lewat desktop.
 - Admin melihat isi surat hanya bila surat dilaporkan.
-# OyenLetter
-# OyenLetter
-# OyenLetter
-# OyenLetter

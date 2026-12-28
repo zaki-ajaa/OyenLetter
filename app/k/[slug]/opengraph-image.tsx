@@ -11,7 +11,7 @@ const heart = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" shape-r
 const envelope = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 11" shape-rendering="crispEdges"><path fill="#292524" d="M0 0h16v11H0z"/><path fill="#fff" d="M1 1h14v9H1z"/><path fill="#292524" d="M1 1h2v1h2v1h2v1h2V3h2V2h2V1h2v1h-2v1h-2v1H9v1H7V4H5V3H3V2H1z"/><path fill="#E11D48" d="M6 4h2v1h1V4h2v2h-1v1H9v1H8V7H7V6H6z"/></svg>`;
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const [card] = await q<{ to: string }>(`SELECT recipient_name AS "to" FROM cards WHERE slug = $1 AND deleted_at IS NULL AND expires_at > now()`, [(await params).slug]);
+  const [card] = await q<{ to: string }>(`SELECT recipient_name AS "to" FROM cards WHERE slug = $1 AND deleted_at IS NULL AND expires_at > now() AND NOT EXISTS (SELECT 1 FROM blocked b WHERE b.user_id = cards.sender_id)`, [(await params).slug]);
   const file = (p: string) => readFile(join(process.cwd(), "public", p));
   const [cat, bg, title, body] = await Promise.all([file("cat.svg"), file("og/bg.png"), file("og/title.woff"), file("og/body.woff")]);
   const to = card?.to ?? "kamu";

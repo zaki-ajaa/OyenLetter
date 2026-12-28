@@ -195,7 +195,6 @@ main.cute form.isian{display:block!important}main.cute form.isian button{display
 main.cute summary{cursor:pointer;margin:12px 0 4px;text-decoration:underline}
 /* salam penutup, easter egg di HP, tata letak mobile */
 #sal{display:block;box-sizing:border-box;width:100%;margin-top:8px}#sal[hidden]{display:none}
-body.secret #sun{display:block}
 @media(max-width:600px){
 main{box-sizing:border-box;min-height:100vh;min-height:100dvh}
 main.profil{max-width:340px}main.profil .box{margin-left:0;margin-right:0}main.profil form button{width:100%}}

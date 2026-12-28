@@ -88,11 +88,11 @@ txt('Dikirim oleh OyenLetter',540,1900,46,'#fff','#2A2A33')}
 const png=()=>new Promise(r=>$('#cv').toBlob(r,'image/png'));
 function story(){$('#st').value=d.msg;$('#info').textContent='';$('#dlg').showModal();draw()}
 $('#st').oninput=paintStory;
-async function save(){const data=await png(),filename='oyenletter-story.png';try{if(window.claude){const x=await claude.use('downloads');if(!x)throw 0;await x.save({filename,data})}else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}catch(e){$('#info').textContent='Gambar belum tersimpan. Coba lagi.'}}
+async function save(){const data=await png(),filename='oyenletter-story.png';try{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}catch(e){$('#info').textContent='Gambar belum tersimpan. Coba lagi.'}}
 $('#dl').onclick=save;
 $('#sh').onclick=async()=>{const file=new File([await png()],'oyenletter-story.png',{type:'image/png'});try{if(!navigator.canShare?.({files:[file]}))throw 0;await navigator.share({files:[file]})}catch(e){if(e.name!='AbortError')$('#info').textContent='Bagikan langsung tidak didukung di sini. Pakai Unduh gambar, lalu unggah ke story.'}};
 function reply(){location.href='/create?to='+encodeURIComponent(d.from)}
-function report(){const r=$('#why').value.trim();if(!r)return;fetch('/api/cards/'+window.SLUG+'/report',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({reason:r})}).then(x=>{$('#why').value='';say(x.ok?'Laporan terkirim ke admin.':'Laporan gagal dikirim.')})}
+function report(){const r=$('#why').value.trim();if(!r)return;fetch('/api/cards/'+window.SLUG+'/report',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({reason:r,pin:window.PIN||''})}).then(x=>{$('#why').value='';say(x.ok?'Laporan terkirim ke admin.':'Laporan gagal dikirim.')})}
 
 const cv=$('#bg'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PAL=['8fd3f4 d8f3ff 8a9cc8 5f9a7a 6bbf59 3f8f3a b9814f 3fa34d','7cc8ee fff1c9 93a8c0 69a86b a3d65c 6b9e2e c99a62 57a83f','c9a7f0 ffd6e8 a98bc0 8a6f9e f4a6cf c76b9f 9d6b7b e879a9','f97362 ffd58a 9a6f8f 7a5a6a d9a441 a87522 8a5a3b c2562f','141238 3b3a7a 3d4270 253f55 2f6b55 1e4a3a 4a3b52 1f5c4a'].map(t=>t.split(' ').map(h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16))));
@@ -140,7 +140,7 @@ say('Hore, suratnya siap diantar!');kotakSurat();hearts();ui('<div class="box ti
 $('#url').textContent=url;$('#untuk').textContent=d.to;window.copy=()=>navigator.clipboard.writeText(url).then(()=>say('Tautan disalin, meong!'));window.wa=()=>open('https://wa.me/?text='+encodeURIComponent(text))}
 catch(e){if(g!=gen)return;say(typeof e=='string'?e:'Yah, suratnya nyangkut. Coba lagi ya.');ui(btn('Coba Lagi','publish()')+btn('Kembali','edit()','alt'))}}
 function gate(){cat();say(window.LOCKED?'Surat ini dikunci. Masukkan PIN ya.':'Meong! Ada surat buat kamu.');ui('<div class="notif" aria-hidden="true"><svg viewBox="0 0 16 11" shape-rendering="crispEdges"><path fill="#292524" d="M0 0h16v11H0z"/><path fill="#fff" d="M1 1h14v9H1z"/><path fill="#292524" d="M1 1h2v1h2v1h2v1h2V3h2V2h2V1h2v1h-2v1h-2v1H9v1H7V4H5V3H3V2H1z"/><path fill="#E11D48" d="M6 4h2v1h1V4h2v2h-1v1H9v1H8V7H7V6H6z"/></svg><i>1</i></div>'+(window.LOCKED?'<div class="box"><label>PIN<input id="code" inputmode="numeric" maxlength="8"></label></div>':'')+btn('Buka Surat','unlock()'))}
-async function unlock(){const pin=$('#code')?.value||'';const r=await fetch('/api/cards/'+window.SLUG+'/open',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin})}).catch(()=>null),x=await r?.json().catch(()=>null);if(!r?.ok)return say(x?.error||'Gagal membuka. Coba lagi.');d=x;arrive()}
+async function unlock(){const pin=$('#code')?.value||'';const r=await fetch('/api/cards/'+window.SLUG+'/open',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin})}).catch(()=>null),x=await r?.json().catch(()=>null);if(!r?.ok)return say(x?.error||'Gagal membuka. Coba lagi.');window.PIN=pin;d=x;arrive()}
 if(window.SLUG)gate();else if(window.START=='edit')edit();else home();
 
 // musik berhenti saat tab atau aplikasi di latar belakang
