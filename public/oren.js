@@ -17,15 +17,15 @@ e.onclick=poke}
 function ui(h){clearInterval(timer);$('#ui').innerHTML=h}
 const btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`;
 function home(){gen++;document.body.classList.remove('preview','walking','secret');duo(0);theme(0);cat();say('Hai! Aku Oyen. Mau kirim surat?');ui(btn('Tulis Surat',"location.href='/create'")+btn('Surat Saya',"location.href='/surat'",'alt'))}
-function edit(){gen++;document.body.classList.remove('preview','walking');document.body.classList.remove('secret');duo(0);cat();say('Buat siapa suratnya?');ui(`<div class="box"><label>Nama pengirim<input id="f" maxlength="60"></label><label>Nama penerima<input id="t" maxlength="60"></label><label>Pesan (satu baris = satu pemberhentian)<textarea id="m" rows="4" maxlength="500"></textarea></label><label>Salam penutup<select id="sp"><option>Dengan sayang</option><option>Salam hangat</option><option>Salam rindu</option><option>Dari temanmu</option><option>Peluk jauh</option><option value="">Tulis sendiri...</option></select><input id="sal" maxlength="40" placeholder="Tulis salammu" hidden></label><label>Kejutan<select id="g"><option value="catch">Tangkap paket</option><option value="seal">Ketuk segel</option><option value="none">Tanpa</option></select></label><label>Surat rahasia (opsional)<textarea id="sc" rows="3" maxlength="300"></textarea></label><label>PIN pembuka (opsional, 4-8 angka)<input id="pin" inputmode="numeric" maxlength="8"></label></div>`+btn('Pratinjau','preview()','alt')+btn('Kirim Surat','send()'));
+function edit(){gen++;document.body.classList.remove('preview','walking');document.body.classList.remove('secret');duo(0);cat();say('Buat siapa suratnya?');ui(`<div class="box"><label>Nama pengirim<input id="f" maxlength="60"></label><label>Nama penerima<input id="t" maxlength="60"></label><label>Pesan (satu baris = satu pemberhentian)<textarea id="m" rows="6" maxlength="8000"></textarea><small id="wc">Maksimal 1000 kata</small></label><label>Salam penutup<select id="sp"><option>Dengan sayang</option><option>Salam hangat</option><option>Salam rindu</option><option>Dari temanmu</option><option>Peluk jauh</option><option value="">Tulis sendiri...</option></select><input id="sal" maxlength="40" placeholder="Tulis salammu" hidden></label><label>Kejutan<select id="g"><option value="catch">Tangkap paket</option><option value="seal">Ketuk segel</option><option value="none">Tanpa</option></select></label><label>Surat rahasia (opsional)<textarea id="sc" rows="3" maxlength="300"></textarea></label><label>PIN pembuka (opsional, 4-8 angka)<input id="pin" inputmode="numeric" maxlength="8"></label></div>`+btn('Pratinjau','preview()','alt')+btn('Kirim Surat','send()'));
 $('#f').value=d.from;$('#t').value=d.to;$('#m').value=d.msg;$('#g').value=d.game;$('#sc').value=d.secret||'';$('#pin').value=d.pin||'';$('#f').value=window.ME||d.from;$('#f').readOnly=true;
 const sp=$('#sp'),sal=$('#sal'),salam=d.closing||'Dengan sayang';sp.value=[...sp.options].some(o=>o.value==salam)?salam:'';sal.value=salam;sal.hidden=!!sp.value;sp.onchange=()=>{sal.hidden=!!sp.value;sal.value=sp.value;if(!sp.value)sal.focus()};
 $('#t').oninput=e=>say('Oke, buat '+e.target.value+'!');$('#m').oninput=e=>say('Hmm... '+e.target.value.length+' huruf. Seru!')}
 let gen=0,draft;const later=(f,ms)=>{const g=gen;setTimeout(()=>g==gen&&f(),ms)};
 const form=()=>({from:$('#f').value.trim()||'Aku',to:$('#t').value.trim()||'Kamu',msg:$('#m').value.trim()||'Halo!',game:$('#g').value,closing:$('#sal').value.trim()||'Dengan sayang',secret:$('#sc').value.trim(),pin:$('#pin').value.trim()});
-function preview(){d=form();draft={...d};document.body.classList.add('preview');arrive()}
+function preview(){if(tooLong())return;d=form();draft={...d};document.body.classList.add('preview');arrive()}
 function back(){d=draft;edit()}
-function send(){d=form();draft={...d};
+function send(){if(tooLong())return;d=form();draft={...d};
 const e=$('#cat');e.setAttribute('class','out walk');say('Wusss! Aku antar ke '+d.to+'!');ui('');scrollTo(0,0);publish()}
 
 let ac,loop,asked;
@@ -57,7 +57,7 @@ function walk(){duo(0);theme(at);cat('walk');$('#mail').remove();say(at?'Ayo lan
 function dance(){$('#cat').setAttribute('class','dance');for(let i=0;i<10;i++){const c=document.createElement('i');c.className='note';c.style.cssText=`left:${10+Math.random()*80}%;animation-delay:${i*.2}s;background:${['#F43F5E','#FACC15','#fff','#8B5CF6'][i%4]}`;document.body.append(c);setTimeout(()=>c.remove(),5000)}}
 function stop(){duo(1);document.body.classList.remove('walking');dance();const last=at==parts.length-1;say('Pemberhentian '+(at+1)+' dari '+parts.length);
 ui('<div class="box" id="paper" style="text-align:center;font-size:28px"><p id="x" aria-live="polite"></p>'+(last?'<p id="by"></p>':'')+'</div>'+(last?btn('Buka Kejutan','theme(0);game()'):btn('Jalan Lagi','at++;walk()'))+btn('Baca Semua','readAll()','alt'));
-let k=0;for(const w of parts[at].split(/\s+/)){const e=document.createElement('span');e.className='word';for(const c of w){const l=document.createElement('span');l.className='ch';l.textContent=c;l.style.animationDelay=(k++*.05)+'s,'+(k*.08)+'s';e.append(l)}$('#x').append(e)}
+let k=0,q=Math.min(1,150/parts[at].length);if(parts[at].length>600)$('#paper').style.fontSize='21px';for(const w of parts[at].split(/\s+/)){const e=document.createElement('span');e.className='word';for(const c of w){const l=document.createElement('span');l.className='ch';l.textContent=c;l.style.animationDelay=(k++*.05*q)+'s,'+(k*.08*q)+'s';e.append(l)}$('#x').append(e)}
 if(last)$('#by').textContent=(d.closing||'Dengan sayang')+', '+d.from;else{say('Swipe suratnya ke kiri untuk lanjut ('+(at+1)+'/'+parts.length+')');swipe($('#paper'),'left',()=>{at++;walk()})}}
 function readAll(){let w=$('#full');if(!w){w=document.createElement('dialog');w.id='full';w.innerHTML='<h2>Isi surat</h2><p></p><p></p><button type="button">Tutup</button>';w.lastChild.onclick=()=>w.close();document.body.append(w)}const p=w.querySelectorAll('p');p[0].textContent=d.msg;p[1].textContent=(d.closing||'Dengan sayang')+', '+d.from;w.showModal()}
 let n;function game(){n=0;if(d.game=='none')return done();const s=d.game=='seal';say(s?'Ketuk segelnya 7 kali!':'Ketuk 3 paket yang jatuh!');
@@ -84,6 +84,7 @@ for(const[x,y,w]of[[300,775,200],[420,750,240],[590,780,200]]){f(x,y+bob,w,56,'#
 [['#2A2A33',0],['#7A4A24',12],['#C98A4B',24],['#F3D9A8',36],['#FFFFFF',48],['#FFF8E8',60]].forEach(([col,k])=>{f(70+k+12,880+k,940-2*k-24,760-2*k,col);f(70+k,880+k+12,940-2*k,760-2*k-24,col)});
 for(let x=150,n=0;x<910;x+=40,n++)f(x,965,n%2?16:40,18,n%2?'#FFF8E8':n%4?'#2563EB':'#E11D48');
 let size=112,lines;for(;;size-=2){c.font=size+'px VT323';lines=[];let l='';for(const ch of $('#st').value){if(ch=='\n'){lines.push(l);l='';continue}if(c.measureText(l+ch).width>740){const k=l.lastIndexOf(' ');lines.push(k>0?l.slice(0,k):l);l=k>0?l.slice(k+1):''}l+=ch}lines.push(l);if(lines.length*size*1.1<=430||size<=22)break}
+const fit=Math.floor(430/(size*1.1));if(lines.length>fit){lines=lines.slice(0,fit);lines[fit-1]+=' …'}
 const top=1270-lines.length*size*.55;lines.slice(0,19).forEach((l,n)=>txt(l,540,top+n*size*1.1+size*.6,size,'#292524'));
 const by=(d.closing||'Dengan sayang')+', '+d.from;let bs=60;c.font=bs+'px VT323';while(c.measureText(by).width>740&&bs>30)c.font=(bs-=2)+'px VT323';txt(by,540,1565,bs,'#C2410C');hrt(110,900,9);hrt(910,900,9);hrt(505,1590,10);
 for(let n=0;n<10;n++){const y=900-(t*9+n*97)%700,x=(n%2?820:150)+Math.sin((t+n*3)/4)*40+n%3*30;hrt(x,y,5+n%3*2,['#FF4B4B','#FF7AA2','#FF4B4B'][n%3])}
@@ -191,3 +192,8 @@ if(window.SLUG)gate();else if(window.START=='edit')edit();else home();
 
 // musik berhenti saat tab atau aplikasi di latar belakang
 let wasOn=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wasOn=!!ac;if(ac)music(false)}else if(wasOn){wasOn=false;music(true)}});
+
+// batas pesan 1000 kata
+const words=()=>($('#m').value.trim().match(/\S+/g)||[]).length;
+function tooLong(){const over=words()>1000;if(over){say('Pesannya kepanjangan, maksimal 1000 kata ya.');scrollTo(0,0)}return over}
+for(const ev of ['input','focusin'])document.addEventListener(ev,e=>{if(e.target.id=='m'){const n=words(),w=$('#wc');w.textContent=n+' / 1000 kata';w.style.color=n>1000?'#BE123C':''}});
