@@ -29,12 +29,18 @@ function send(){d=form();draft={...d};
 const e=$('#cat');e.setAttribute('class','out walk');say('Wusss! Aku antar ke '+d.to+'!');ui('');scrollTo(0,0);publish()}
 
 let ac,loop,asked;
-function music(on){const b=$('#music');b.textContent='Musik: '+(on?'nyala':'mati');b.setAttribute('aria-pressed',on);clearInterval(loop);if(ac){ac.close();ac=null}if(!on)return;
+function music(on){const b=$('#music');b.textContent='Suara: '+(on?'nyala':'mati');b.setAttribute('aria-pressed',on);clearInterval(loop);if(ac){ac.close();ac=null}if(!on)return;
 ac=new(window.AudioContext||window.webkitAudioContext)();let k=0;const hz=n=>440*2**((n-69)/12),CH=[[48,64,67,72],[43,62,67,71],[45,64,69,72],[41,65,69,72]],MEL=[76,0,79,0,81,79,76,0,74,0,76,74,72,0,0,0];
 const out=ac.createGain(),echo=ac.createDelay(),fb=ac.createGain();echo.delayTime.value=.36;fb.gain.value=.28;out.connect(ac.destination);out.connect(echo);echo.connect(fb).connect(echo);echo.connect(ac.destination);
 const tone=(f,v,l,type)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(out);o.start(t);o.stop(t+l)};
 const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=buf;n.loop=true;f.frequency.value=500;g.gain.value=.025;n.connect(f).connect(g).connect(ac.destination);n.start();
-loop=setInterval(()=>{const c=CH[(k>>3)%4];if(k%8==0){tone(hz(c[0]),.08,2.6,'sine');c.slice(1).forEach(n=>tone(hz(n-12),.018,2.4,'sine'))}tone(hz(c[1+[0,1,2,1][k%4]]),.035,.7,'triangle');const m=MEL[k%16];if(m&&(k>>5)%2)tone(hz(m),.05,.9,'square');else if(m)tone(hz(m),.06,1,'triangle');k++},300)}
+const PROG=[CH,[[45,64,69,72],[41,65,69,72],[48,64,67,72],[43,62,67,74]]],TUNE=[MEL,[72,0,74,76,0,79,0,76,81,0,79,0,76,74,0,0],[84,0,0,83,79,0,76,0,77,0,81,0,79,0,0,0]];let sec=0,tune=0;
+const bird=()=>{const t=ac.currentTime,base=2200+Math.random()*900;for(let i=0;i<3;i++){const o=ac.createOscillator(),g=ac.createGain(),u=t+i*.11;o.frequency.setValueAtTime(base,u);o.frequency.exponentialRampToValueAtTime(base*1.35,u+.07);g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(.012,u+.02);g.gain.linearRampToValueAtTime(0,u+.09);o.connect(g).connect(ac.destination);o.start(u);o.stop(u+.1)}};
+loop=setInterval(()=>{if(k%64==0){sec=(k/64)%2|0;tune=Math.random()*TUNE.length|0}const c=PROG[sec][(k>>3)%4];
+if(k%8==0){tone(hz(c[0]),.08,2.4,'sine');c.slice(1).forEach(n=>tone(hz(n-12),.016,2.2,'sine'))}if(k%8==4)tone(hz(c[0]+7),.045,1,'sine');
+const arp=[[0,1,2,1],[0,2,1,2],[2,1,0,1]][(k>>5)%3];if(k%16!=15)tone(hz(c[1+arp[k%4]]),.026+Math.random()*.012,.6,'triangle');
+const m=TUNE[tune][k%16];if(m&&(k>>4)%4!=0)tone(hz(m),(k>>5)%2?.028:.052,.9,(k>>5)%2?'square':'triangle');
+if(k%4==2)tone(hz(96),.006,.08,'square');if(Math.random()<.025)bird();k++},290)}
 $('#music').onclick=()=>{asked=1;music(!ac)};
 addEventListener('pointerdown',e=>{if(!asked&&e.target.id!='music'){asked=1;music(true)}});
 function swipe(el,dir,fn){let a;el.onpointerdown=e=>{a=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(!a)return;const x=e.clientX-a[0],y=Math.min(0,e.clientY-a[1]);el.style.translate=dir=='up'?'0 '+y/2+'px':x/2+'px 0';el.style.rotate=(dir=='up'?x/30:x/25)+'deg'};el.onpointercancel=()=>{a=null;el.style.translate=el.style.rotate=''};el.onpointerup=e=>{if(!a)return;el.style.translate=el.style.rotate='';const v=dir=='up'?a[1]-e.clientY:a[0]-e.clientX;a=null;if(v>60)fn()};el.onclick=e=>{if(!e.detail)fn()}}
@@ -141,6 +147,44 @@ $('#url').textContent=url;$('#untuk').textContent=d.to;window.copy=()=>navigator
 catch(e){if(g!=gen)return;say(typeof e=='string'?e:'Yah, suratnya nyangkut. Coba lagi ya.');ui(btn('Coba Lagi','publish()')+btn('Kembali','edit()','alt'))}}
 function gate(){cat();say(window.LOCKED?'Surat ini dikunci. Masukkan PIN ya.':'Meong! Ada surat buat kamu.');ui('<div class="notif" aria-hidden="true"><svg viewBox="0 0 16 11" shape-rendering="crispEdges"><path fill="#292524" d="M0 0h16v11H0z"/><path fill="#fff" d="M1 1h14v9H1z"/><path fill="#292524" d="M1 1h2v1h2v1h2v1h2V3h2V2h2V1h2v1h-2v1h-2v1H9v1H7V4H5V3H3V2H1z"/><path fill="#E11D48" d="M6 4h2v1h1V4h2v2h-1v1H9v1H8V7H7V6H6z"/></svg><i>1</i></div>'+(window.LOCKED?'<div class="box"><label>PIN<input id="code" inputmode="numeric" maxlength="8"></label></div>':'')+btn('Buka Surat','unlock()'))}
 async function unlock(){const pin=$('#code')?.value||'';const r=await fetch('/api/cards/'+window.SLUG+'/open',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin})}).catch(()=>null),x=await r?.json().catch(()=>null);if(!r?.ok)return say(x?.error||'Gagal membuka. Coba lagi.');window.PIN=pin;d=x;arrive()}
+
+/* ===== Suara kucing dan efek ===== */
+let fx,quiet=false;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+/* Konteks suara baru dibuat setelah sentuhan pertama, supaya suara tidak menumpuk */
+function ready(){return quiet||document.hidden||!fx||fx.state=='closed'?null:fx}
+function wake(){if(quiet)return;try{fx=fx||new(window.AudioContext||window.webkitAudioContext)();if(fx.state=='suspended')fx.resume()}catch(e){}}
+function blip(f0,f1,dur,vol,type='triangle',delay=0){const c=ready();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02)}
+function rustle(dur,vol,f,delay=0){const c=ready();if(!c)return;const t=c.currentTime+delay,buf=c.createBuffer(1,c.sampleRate*dur|0,c.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const n=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();n.buffer=buf;q.type='bandpass';q.frequency.value=f;g.gain.value=vol;n.connect(q).connect(g).connect(c.destination);n.start(t)}
+/* Suara "mi-a-u": nada dan dua filter vokal bergerak bersamaan */
+function voice({pitch,dur,vol=.22,shape=[1,1.45,.8],v1=[420,1000,520],v2=[2400,1500,900],trill=0,delay=0}){const c=ready();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),out=c.createGain(),lfo=c.createOscillator(),depth=c.createGain();
+const path=(p,v,m)=>{p.setValueAtTime(v[0]*m,t);p.linearRampToValueAtTime(v[1]*m,t+dur*.35);p.linearRampToValueAtTime(v[2]*m,t+dur)};
+o.type='sawtooth';path(o.frequency,shape,pitch);lfo.frequency.value=trill||6;depth.gain.value=pitch*(trill?.12:.025);lfo.connect(depth).connect(o.frequency);
+for(const[v,q,level]of[[v1,5,1],[v2,8,.6]]){const f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.Q.value=q;path(f.frequency,v,1);g.gain.value=level;o.connect(f).connect(g).connect(out)}
+out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(vol*2,t+dur*.18);out.gain.setValueAtTime(vol*2,t+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t+dur);out.connect(c.destination);o.start(t);lfo.start(t);o.stop(t+dur+.02);lfo.stop(t+dur+.02)}
+function purr(dur=2){const c=ready();if(!c)return;const t=c.currentTime,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),d=c.createGain();o.type='sawtooth';o.frequency.value=52;f.type='lowpass';f.frequency.value=420;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+.3);g.gain.linearRampToValueAtTime(0,t+dur);lfo.frequency.value=23;d.gain.value=.09;lfo.connect(d).connect(g.gain);o.connect(f).connect(g).connect(c.destination);o.start(t);lfo.start(t);o.stop(t+dur);lfo.stop(t+dur)}
+const CATS=[
+()=>voice({pitch:rnd(480,560),dur:rnd(.55,.75)}),
+()=>voice({pitch:rnd(720,860),dur:rnd(.22,.3),shape:[1,1.3,1.05],v2:[2800,2200,1600]}),
+()=>voice({pitch:rnd(430,500),dur:rnd(.8,1),shape:[.9,1.35,.7],v1:[380,950,420]}),
+()=>voice({pitch:rnd(520,600),dur:.32,shape:[.85,1.1,1.5],trill:26,v1:[350,600,700],v2:[1500,1900,2300]}),
+()=>{voice({pitch:rnd(650,720),dur:.2});voice({pitch:rnd(560,620),dur:.45,delay:.26})}];
+let lastCat=-1;
+function meong(i){if(i==null){do{i=Math.random()*CATS.length|0}while(i==lastCat)}lastCat=i;CATS[i]()}
+const yay=()=>[523,659,784,1047,988,1319].forEach((f,i)=>blip(f,f*1.01,i==5?.6:.18,.09,'square',i*.11));
+const wrap=(fn,sound)=>function(...a){sound(...a);return fn.apply(this,a)};
+poke=wrap(poke,()=>{const n=Date.now()-lastPoke<900?pokes+1:1;if(n>=4){purr(1.6);meong(3)}else meong(n==1?null:n==2?1:4)});
+act=wrap(act,(name,f,ms)=>{const idle=!ms||Date.now()-lastPoke>100;if(!idle)return;
+if(name=='a-sleep')purr(3.2);else if(name=='a-yawn')voice({pitch:330,dur:1.2,vol:.12,shape:[1,1.25,.6],v1:[300,800,300]});else if(name=='a-lick'){for(let i=0;i<4;i++)rustle(.06,.12,2600,i*.38)}else if(name=='a-hop'){for(let i=0;i<3;i++)blip(300,620,.14,.07,'sine',i*.5)}else if(name=='a-wave'&&Math.random()<.7)meong(1);else if(name=='a-look'&&Math.random()<.35)meong(3)});
+walk=wrap(walk,()=>{meong(3);for(let i=0;i<8;i++){blip(i%2?170:200,90,.09,.09,'sine',.1+i*.25);rustle(.05,.08,1200,.1+i*.25)}});
+stop=wrap(stop,()=>{meong();blip(880,1320,.25,.06,'sine',.1)});
+send=wrap(send,()=>{meong(4);rustle(.7,.2,900,.2);blip(400,1400,.6,.06,'sine',.3)});
+openEnv=wrap(openEnv,()=>{if(opened)return;rustle(.3,.3,1800);rustle(.25,.22,3200,.18);for(let i=0;i<6;i++)blip(700+i*140,900+i*150,.12,.07,'sine',.35+i*.08);meong(0)});
+hit=wrap(hit,(b,max)=>{blip(380+n*90,760+n*120,.12,.11,'square')});
+done=wrap(done,()=>{yay();setTimeout(()=>meong(4),750);setTimeout(()=>purr(2),1700)});
+if(window.LOCKED){const u=unlock;unlock=async()=>{await u();if(!window.PIN){blip(300,150,.25,.1,'square');meong(2)}}}
+$('#music').addEventListener('click',()=>{setTimeout(()=>{quiet=!ac;if(!quiet){wake();meong(1)}},0)});
+addEventListener('pointerdown',e=>{if(e.target.id!='music')wake()},{capture:true});
 if(window.SLUG)gate();else if(window.START=='edit')edit();else home();
 
 // musik berhenti saat tab atau aplikasi di latar belakang
